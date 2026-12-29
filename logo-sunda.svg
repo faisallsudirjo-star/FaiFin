@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="96" height="96" role="img" aria-label="Logo FaiFin Khas Sunda">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F3D078"/>
+      <stop offset="100%" stop-color="#C8962E"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0E4A36"/>
+      <stop offset="100%" stop-color="#052218"/>
+    </linearGradient>
+  </defs>
+  <path d="M60 10 L96 28 V62 C96 86 80 102 60 112 C40 102 24 86 24 62 V28 Z"
+        fill="url(#emeraldGrad)" stroke="url(#goldGrad)" stroke-width="3.5"/>
+  <path d="M32 42 L44 30 M32 54 L50 36 M88 42 L76 30 M88 54 L70 36"
+        stroke="#E5B84B" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+  <path d="M60 24 C66 31, 70 38, 70 46 C70 52, 66 55, 76 58 C69 62, 66 67, 65 76 L55 76 C54 65, 52 57, 54 46 C55 37, 57 30, 60 24 Z"
+        fill="url(#goldGrad)"/>
+  <circle cx="60" cy="44" r="3.2" fill="#06281E"/>
+  <rect x="38" y="84" width="9" height="10" rx="2" fill="#34D399"/>
+  <rect x="55.5" y="78" width="9" height="16" rx="2" fill="#6EE7B7"/>
+  <rect x="73" y="72" width="9" height="22" rx="2" fill="#F3D078"/>
+</svg>
