@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAIFAN — Personal Finance Management Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Navigasi Utama">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="10" fill="currentColor" />
+            <path d="M9 21.5L14.2 14.5L18.1 18L23.5 10.5" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="23.5" cy="10.5" r="2.2" fill="#A7F3D0" />
+          </svg>
+        </div>
+        <div>
+          <div id="brandNameDisplay" class="brand-name">FAIFAN</div>
+          <div class="brand-subtitle">Personal Finance</div>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Tutup menu">&times;</button>
+      </div>
+
+      <!-- Owner Card in Sidebar -->
+      <div id="sidebarOwnerCard" class="sidebar-owner">
+        <img id="sidebarAvatar" src="" alt="Foto Profil Pemilik" class="avatar avatar-md" />
+        <div class="owner-meta">
+          <div id="sidebarOwnerName" class="owner-name">Faisal Sudirjo</div>
+          <div id="sidebarOwnerRole" class="owner-role">Investor &amp; Planner</div>
+          <div id="sidebarOwnerPrivacy" class="privacy-pill">Mode Privat</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="transactions">
+          <span class="nav-icon">💳</span><span>Transaksi</span>
+        </button>
+        <button class="nav-item" data-page="budget">
+          <span class="nav-icon">🧮</span><span>Anggaran</span>
+        </button>
+        <button class="nav-item" data-page="investments">
+          <span class="nav-icon">📈</span><span>Investasi</span>
+        </button>
+        <button class="nav-item" data-page="ocr">
+          <span class="nav-icon">📷</span><span>OCR Foto</span>
+        </button>
+        <button class="nav-item" data-page="goals">
+          <span class="nav-icon">🎯</span><span>Target Keuangan</span>
+        </button>
+        <button class="nav-item" data-page="reports">
+          <span class="nav-icon">📑</span><span>Laporan</span>
+        </button>
+        <button class="nav-item" data-page="profile">
+          <span class="nav-icon">👤</span><span>Profil Pemilik</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <span class="nav-icon">⚙️</span><span>Pengaturan</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="horizon-badge">Horizon Perencanaan: <strong>2026 – 2031</strong></div>
+        <button id="quickBackupBtn" class="btn btn-ghost btn-sm full-width">Backup JSON Cepat</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Buka menu">☰</button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Dashboard</h1>
+            <p id="pageSubtitle" class="page-subtitle">Ringkasan kekayaan bersih, arus kas, dan portofolio</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button id="hideSensitiveBtn" class="btn btn-outline btn-sm" title="Sembunyikan/tampilkan nominal">👁️ Privasi</button>
+          <button id="quickAddTxBtn" class="btn btn-primary btn-sm">+ Transaksi</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- 1. DASHBOARD -->
+        <section id="page-dashboard" class="page active">
+          <div class="kpi-grid">
+            <div class="card kpi-card accent">
+              <div class="kpi-label">Total Seluruh Aset</div>
+              <div id="kpiTotalAssets" class="kpi-value">Rp 0</div>
+              <div class="kpi-foot">Tunai + Tabungan + Darurat + Investasi</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Saldo Uang Tunai</div>
+              <div id="kpiCash" class="kpi-value">Rp 0</div>
+              <div class="kpi-foot">Dihitung otomatis dari transaksi</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Total Investasi</div>
+              <div id="kpiInvestments" class="kpi-value">Rp 0</div>
+              <div id="kpiInvPnL" class="kpi-foot">Saham &amp; Reksa Dana</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Dana Darurat</div>
+              <div id="kpiEmergency" class="kpi-value">Rp 0</div>
+              <div class="kpi-foot">Siap pakai</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Total Tabungan</div>
+              <div id="kpiSavings" class="kpi-value">Rp 0</div>
+              <div class="kpi-foot">Tabungan pribadi</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Target Keuangan Utama</div>
+              <div id="kpiMainGoal" class="kpi-value">0%</div>
+              <div id="kpiMainGoalLabel" class="kpi-foot">-</div>
+            </div>
+          </div>
+
+          <div class="charts-grid-3">
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Pemasukan vs Pengeluaran</h3>
+                <span class="badge">Bulanan</span>
+              </div>
+              <canvas id="cashflowChart"></canvas>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Perkembangan Aset</h3>
+                <span class="badge">2026–2031</span>
+              </div>
+              <canvas id="assetGrowthChart"></canvas>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Alokasi Keuangan</h3>
+                <span class="badge">Portofolio</span>
+              </div>
+              <canvas id="allocationChart"></canvas>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Progres Target Tabungan &amp; Tujuan</h3>
+                <button class="btn btn-ghost btn-sm" data-goto="goals">Kelola Target</button>
+              </div>
+              <div id="dashboardGoalsList" class="stack-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Riwayat Transaksi Terbaru</h3>
+                <button class="btn btn-ghost btn-sm" data-goto="transactions">Lihat Semua</button>
+              </div>
+              <div class="table-responsive">
+                <table class="table">
+                  <thead>
+                    <tr><th>Tanggal</th><th>Kategori</th><th>Catatan</th><th class="right">Nominal</th></tr>
+                  </thead>
+                  <tbody id="dashboardTxBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. TRANSAKSI -->
+        <section id="page-transactions" class="page">
+          <div class="grid-2-aside">
+            <div class="card">
+              <div class="card-header">
+                <h3 id="txFormTitle">Tambah Transaksi</h3>
+                <button id="cancelTxEditBtn" class="btn btn-ghost btn-sm hidden">Batal Edit</button>
+              </div>
+              <form id="txForm" class="form-grid">
+                <input type="hidden" id="txId" />
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="txType">Jenis</label>
+                    <select id="txType" required>
+                      <option value="income">Pemasukan</option>
+                      <option value="expense">Pengeluaran</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="txDate">Tanggal</label>
+                    <input type="date" id="txDate" required />
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="txCategory">Kategori</label>
+                    <select id="txCategory" required></select>
+                  </div>
+                  <div class="field">
+                    <label for="txAmount">Nominal (Rp)</label>
+                    <input type="number" id="txAmount" min="0" step="100" required placeholder="0" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="txNote">Catatan</label>
+                  <input type="text" id="txNote" placeholder="Contoh: Gaji bulanan, beli kopi, dll." />
+                </div>
+                <button type="submit" class="btn btn-primary full-width">Simpan Transaksi</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header flex-wrap">
+                <h3>Riwayat Transaksi</h3>
+                <div class="filter-group">
+                  <select id="txFilterType">
+                    <option value="all">Semua Jenis</option>
+                    <option value="income">Pemasukan</option>
+                    <option value="expense">Pengeluaran</option>
+                  </select>
+                  <input type="month" id="txFilterMonth" />
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Jenis</th>
+                      <th>Kategori</th>
+                      <th>Catatan</th>
+                      <th class="right">Nominal</th>
+                      <th class="right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="txTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. ANGGARAN & ALOKASI GAJI -->
+        <section id="page-budget" class="page">
+          <div class="card">
+            <div class="card-header flex-wrap">
+              <div>
+                <h3>Anggaran &amp; Alokasi Gaji Bulanan</h3>
+                <p class="muted">Atur nominal atau persentase otomatis. Total dihitung real-time terhadap pemasukan acuan.</p>
+              </div>
+              <div class="filter-group">
+                <label class="inline-label">Gaji / Pemasukan Acuan (Rp):
+                  <input type="number" id="budgetIncomeInput" min="0" step="100000" />
+                </label>
+                <button id="saveBudgetBtn" class="btn btn-primary btn-sm">Simpan Alokasi</button>
+              </div>
+            </div>
+
+            <div id="budgetStatusBanner" class="alert-banner"></div>
+
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Pos Alokasi</th>
+                    <th>Persentase (%)</th>
+                    <th>Nominal (Rp)</th>
+                    <th>Proporsi</th>
+                  </tr>
+                </thead>
+                <tbody id="budgetTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. INVESTASI -->
+        <section id="page-investments" class="page">
+          <div class="tabs-bar">
+            <button class="tab-btn active" data-inv-tab="stocks">Saham</button>
+            <button class="tab-btn" data-inv-tab="mutuals">Reksa Dana</button>
+          </div>
+
+          <!-- Saham -->
+          <div id="inv-tab-stocks" class="inv-panel active">
+            <div class="grid-2-aside">
+              <div class="card">
+                <div class="card-header">
+                  <h3 id="stockFormTitle">Tambah / Edit Saham</h3>
+                  <button id="cancelStockEditBtn" class="btn btn-ghost btn-sm hidden">Batal</button>
+                </div>
+                <form id="stockForm" class="form-grid">
+                  <input type="hidden" id="stockId" />
+                  <div class="form-row-2">
+                    <div class="field">
+                      <label for="stockTicker">Kode Saham</label>
+                      <input type="text" id="stockTicker" required placeholder="SIDO" maxlength="8" />
+                    </div>
+                    <div class="field">
+                      <label for="stockCompany">Nama Perusahaan</label>
+                      <input type="text" id="stockCompany" required placeholder="PT Industri Jamu..." />
+                    </div>
+                  </div>
+                  <div class="form-row-3">
+                    <div class="field">
+                      <label for="stockLots">Jumlah Lot</label>
+                      <input type="number" id="stockLots" min="0" step="1" required />
+                    </div>
+                    <div class="field">
+                      <label for="stockBuyPrice">Harga Beli / lbr</label>
+                      <input type="number" id="stockBuyPrice" min="0" step="1" required />
+                    </div>
+                    <div class="field">
+                      <label for="stockCurrentPrice">Harga Sekarang</label>
+                      <input type="number" id="stockCurrentPrice" min="0" step="1" required />
+                    </div>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="field">
+                      <label for="stockBuyDate">Tanggal Pembelian</label>
+                      <input type="date" id="stockBuyDate" />
+                    </div>
+                    <div class="field">
+                      <label for="stockNote">Catatan Riwayat</label>
+                      <input type="text" id="stockNote" placeholder="DCA / Dividen" />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary full-width">Simpan Saham</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Portofolio Saham</h3>
+                  <div id="stockSummaryBadge" class="badge">Total: Rp 0</div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Kode &amp; Emiten</th>
+                        <th class="right">Lot</th>
+                        <th class="right">Beli / Kini</th>
+                        <th class="right">Modal</th>
+                        <th class="right">Nilai Kini</th>
+                        <th class="right">P&amp;L (%)</th>
+                        <th class="right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="stocksTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reksa Dana -->
+          <div id="inv-tab-mutuals" class="inv-panel">
+            <div class="grid-2-aside">
+              <div class="card">
+                <div class="card-header">
+                  <h3 id="mutualFormTitle">Tambah / Edit Reksa Dana</h3>
+                  <button id="cancelMutualEditBtn" class="btn btn-ghost btn-sm hidden">Batal</button>
+                </div>
+                <form id="mutualForm" class="form-grid">
+                  <input type="hidden" id="mutualId" />
+                  <div class="field">
+                    <label for="mutualName">Nama Produk</label>
+                    <input type="text" id="mutualName" required placeholder="Sucorinvest Sharia Money Market Fund" />
+                  </div>
+                  <div class="form-row-3">
+                    <div class="field">
+                      <label for="mutualUnits">Jumlah Unit</label>
+                      <input type="number" id="mutualUnits" min="0" step="0.0001" required />
+                    </div>
+                    <div class="field">
+                      <label for="mutualBuyNav">NAB Beli (Rp)</label>
+                      <input type="number" id="mutualBuyNav" min="0" step="0.01" required />
+                    </div>
+                    <div class="field">
+                      <label for="mutualCurrentNav">NAB Sekarang (Rp)</label>
+                      <input type="number" id="mutualCurrentNav" min="0" step="0.01" required />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary full-width">Simpan Reksa Dana</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Portofolio Reksa Dana</h3>
+                  <div id="mutualSummaryBadge" class="badge">Total: Rp 0</div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Produk</th>
+                        <th class="right">Unit</th>
+                        <th class="right">Total Modal</th>
+                        <th class="right">Nilai Kini</th>
+                        <th class="right">P&amp;L</th>
+                        <th class="right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="mutualsTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. OCR FOTO INVESTASI -->
+        <section id="page-ocr" class="page">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>1. Unggah Screenshot / Foto Portofolio</h3>
+                <span class="badge">Tesseract.js</span>
+              </div>
+              <p class="muted">Hasil OCR tidak disimpan otomatis. Periksa dan konfirmasi sebelum masuk ke portofolio saham.</p>
+              <div class="upload-box">
+                <input type="file" id="ocrFileInput" accept="image/*" />
+                <img id="ocrPreviewImg" class="ocr-preview hidden" alt="Preview screenshot portofolio" />
+              </div>
+              <div class="ocr-actions">
+                <button id="runOcrBtn" class="btn btn-primary" disabled>Jalankan OCR</button>
+                <div id="ocrProgressText" class="muted">Menunggu gambar...</div>
+              </div>
+              <div class="field mt-12">
+                <label for="ocrRawText">Teks Terbaca (Dapat Diedit)</label>
+                <textarea id="ocrRawText" rows="6" placeholder="Hasil teks OCR akan muncul di sini..."></textarea>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>2. Deteksi Kode Saham &amp; Konfirmasi</h3>
+              </div>
+              <div id="ocrDetectedList" class="stack-list">
+                <p class="muted">Belum ada deteksi kode saham.</p>
+              </div>
+              <hr class="divider" />
+              <h4>Konfirmasi Manual / Koreksi</h4>
+              <form id="ocrConfirmForm" class="form-grid">
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="ocrTicker">Kode Saham</label>
+                    <input type="text" id="ocrTicker" placeholder="SIDO" />
+                  </div>
+                  <div class="field">
+                    <label for="ocrLots">Jumlah Lot</label>
+                    <input type="number" id="ocrLots" min="1" value="1" />
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="ocrBuyPrice">Harga Beli</label>
+                    <input type="number" id="ocrBuyPrice" min="0" value="0" />
+                  </div>
+                  <div class="field">
+                    <label for="ocrCurrentPrice">Harga Sekarang</label>
+                    <input type="number" id="ocrCurrentPrice" min="0" value="0" />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Konfirmasi &amp; Simpan ke Portofolio</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. TARGET KEUANGAN -->
+        <section id="page-goals" class="page">
+          <div class="grid-2-aside">
+            <div class="card">
+              <div class="card-header">
+                <h3 id="goalFormTitle">Tambah / Edit Target Keuangan</h3>
+                <button id="cancelGoalEditBtn" class="btn btn-ghost btn-sm hidden">Batal</button>
+              </div>
+              <form id="goalForm" class="form-grid">
+                <input type="hidden" id="goalId" />
+                <div class="field">
+                  <label for="goalName">Nama Target</label>
+                  <input type="text" id="goalName" required placeholder="Dana Darurat 6 Bulan" />
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="goalCategory">Jenis Target</label>
+                    <select id="goalCategory">
+                      <option value="Dana Darurat">Dana Darurat</option>
+                      <option value="Tabungan Pribadi">Tabungan Pribadi</option>
+                      <option value="Investasi">Investasi</option>
+                      <option value="Saham">Saham</option>
+                      <option value="Reksa Dana">Reksa Dana</option>
+                      <option value="Target Tahunan">Target Tahunan</option>
+                      <option value="Target 2031">Target 2031</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="goalTargetYear">Tahun Target</label>
+                    <input type="number" id="goalTargetYear" min="2026" max="2045" value="2031" />
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="goalTargetAmount">Nominal Target (Rp)</label>
+                    <input type="number" id="goalTargetAmount" min="0" step="100000" required />
+                  </div>
+                  <div class="field">
+                    <label for="goalCurrentAmount">Terkumpul (Rp)</label>
+                    <input type="number" id="goalCurrentAmount" min="0" step="100000" required />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="goalMonthlyContribution">Setoran Bulanan (Rp)</label>
+                  <input type="number" id="goalMonthlyContribution" min="0" step="50000" value="1000000" />
+                </div>
+                <button type="submit" class="btn btn-primary full-width">Simpan Target</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Daftar Target Keuangan (Hingga 2031)</h3>
+              </div>
+              <div id="goalsCardsList" class="goals-grid"></div>
+              <div class="chart-wrap-sm mt-16">
+                <canvas id="goalsChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. LAPORAN KEUANGAN -->
+        <section id="page-reports" class="page">
+          <div class="card">
+            <div class="card-header flex-wrap">
+              <div>
+                <h3>Laporan Keuangan Terpadu</h3>
+                <p class="muted">Filter periode dan ekspor CSV untuk analisis lanjutan.</p>
+              </div>
+              <div class="filter-group">
+                <select id="reportTypeSelect">
+                  <option value="all">Ringkasan Lengkap</option>
+                  <option value="transactions">Transaksi (Masuk/Keluar)</option>
+                  <option value="stocks">Portofolio Saham</option>
+                  <option value="mutuals">Portofolio Reksa Dana</option>
+                  <option value="goals">Target Keuangan</option>
+                </select>
+                <input type="month" id="reportMonthFilter" />
+                <button id="exportCsvBtn" class="btn btn-primary btn-sm">Ekspor CSV</button>
+              </div>
+            </div>
+            <div id="reportSummaryGrid" class="kpi-grid"></div>
+            <div class="table-responsive mt-16">
+              <table class="table" id="reportTable">
+                <thead id="reportTableHead"></thead>
+                <tbody id="reportTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. PROFIL PEMILIK -->
+        <section id="page-profile" class="page">
+          <div class="grid-2-aside">
+            <div class="card owner-profile-card">
+              <img id="profileAvatarPreview" src="" alt="Foto Profil" class="avatar avatar-lg" />
+              <h3 id="profileNameDisplay">Faisal Sudirjo</h3>
+              <p id="profileRoleDisplay" class="muted">Investor &amp; Planner</p>
+              <p id="profileBioDisplay" class="bio-text"></p>
+              <div id="profileContactBox" class="contact-box"></div>
+            </div>
+            <div class="card">
+              <h3>Edit Profil Pemilik</h3>
+              <form id="profileForm" class="form-grid">
+                <div class="field">
+                  <label for="profileName">Nama Pemilik</label>
+                  <input type="text" id="profileName" required />
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="profileRole">Jabatan / Profesi</label>
+                    <input type="text" id="profileRole" />
+                  </div>
+                  <div class="field">
+                    <label for="profileAvatarFile">Foto Profil (Unggah)</label>
+                    <input type="file" id="profileAvatarFile" accept="image/*" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="profileBio">Deskripsi Pemilik</label>
+                  <textarea id="profileBio" rows="3"></textarea>
+                </div>
+                <div class="form-row-3">
+                  <div class="field">
+                    <label for="profileEmail">Email</label>
+                    <input type="email" id="profileEmail" />
+                  </div>
+                  <div class="field">
+                    <label for="profilePhone">Nomor Kontak</label>
+                    <input type="text" id="profilePhone" />
+                  </div>
+                  <div class="field">
+                    <label for="profileLocation">Lokasi</label>
+                    <input type="text" id="profileLocation" />
+                  </div>
+                </div>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="profilePrivateToggle" />
+                  <span>Sembunyikan informasi pribadi (Email, Kontak, Lokasi) dari tampilan publik</span>
+                </label>
+                <button type="submit" class="btn btn-primary">Simpan Profil</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. PENGATURAN & PENYIMPANAN DATA -->
+        <section id="page-settings" class="page">
+          <div class="grid-2">
+            <div class="card">
+              <h3>Identitas &amp; Saldo Dasar</h3>
+              <form id="settingsBalancesForm" class="form-grid">
+                <div class="field">
+                  <label for="siteNameInput">Nama Website</label>
+                  <input type="text" id="siteNameInput" required />
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="openingCashInput">Saldo Awal Tunai (Rp)</label>
+                    <input type="number" id="openingCashInput" step="10000" />
+                  </div>
+                  <div class="field">
+                    <label for="emergencyFundInput">Dana Darurat (Rp)</label>
+                    <input type="number" id="emergencyFundInput" step="10000" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="savingsFundInput">Total Tabungan Pribadi (Rp)</label>
+                  <input type="number" id="savingsFundInput" step="10000" />
+                </div>
+                <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+              </form>
+
+              <hr class="divider" />
+              <h3>Kelola Kategori Transaksi</h3>
+              <div class="inline-form">
+                <input type="text" id="newCategoryInput" placeholder="Nama kategori baru..." />
+                <button id="addCategoryBtn" class="btn btn-outline">Tambah</button>
+              </div>
+              <div id="categoryChips" class="chips-wrap mt-12"></div>
+            </div>
+
+            <div class="card">
+              <h3>Backup, Restore &amp; Reset Data</h3>
+              <p class="muted">Semua data disimpan otomatis di <code>localStorage</code>. Gunakan JSON untuk pindah perangkat atau arsip.</p>
+              <div class="stack-actions">
+                <button id="exportJsonBtn" class="btn btn-primary">Unduh Backup JSON</button>
+                <label class="btn btn-outline file-btn">
+                  Restore dari JSON
+                  <input type="file" id="importJsonInput" accept="application/json" hidden />
+                </label>
+                <button id="resetDataBtn" class="btn btn-danger">Reset Semua Data ke Awal</button>
+              </div>
+              <div id="settingsStatus" class="muted mt-12"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="confirmTitle">Konfirmasi</h3>
+      <p id="confirmMessage" class="muted"></p>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" class="btn btn-ghost">Batal</button>
+        <button id="confirmOkBtn" class="btn btn-danger">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
